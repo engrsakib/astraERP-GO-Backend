@@ -25,7 +25,6 @@ func JWTAuth() gin.HandlerFunc {
 		
 		claims, err := utils.ExtractTokenPayload(authHeader)
 		if err != nil {
-			
 			c.JSON(http.StatusUnauthorized, gin.H{
 				"success": false,
 				"message": "Unauthorized: " + err.Error(),
@@ -34,7 +33,15 @@ func JWTAuth() gin.HandlerFunc {
 			return
 		}
 
-		
+		if tokenType, _ := claims["type"].(string); tokenType == "temporary" {
+			c.JSON(http.StatusUnauthorized, gin.H{
+				"success": false,
+				"message": "Temporary tokens cannot access protected routes",
+			})
+			c.Abort()
+			return
+		}
+
 		c.Set("claims", claims)
 
 		

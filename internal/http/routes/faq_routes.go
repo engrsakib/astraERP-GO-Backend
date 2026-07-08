@@ -3,7 +3,8 @@ package routes
 import (
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
-	
+
+	"github.com/engrsakib/erp-system/internal/constants"
 	"github.com/engrsakib/erp-system/internal/http/middlewares"
 	faqHandlers "github.com/engrsakib/erp-system/internal/http/handlers/faq"
 	faqRepo "github.com/engrsakib/erp-system/internal/repository/faq"
@@ -38,7 +39,7 @@ func RegisterFaqRoutes(rg *gin.RouterGroup, db *gorm.DB) {
 		
 		// ------------------ Update & Delete Routes ------------------
 		
-		faqGroup.PUT("/:id", middlewares.CheckPermission(db, "faq.edit"), handler.UpdateFaq)
+		faqGroup.PUT("/:id", middlewares.CheckPermission(db, string(constants.FaqUpdate)), handler.UpdateFaq)
 		
 		faqGroup.DELETE("/:id", middlewares.CheckPermission(db, "faq.delete"), handler.DeleteFaq)
 	}

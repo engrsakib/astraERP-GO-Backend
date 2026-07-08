@@ -1,11 +1,12 @@
 package routes
 
 import (
-    "github.com/gin-gonic/gin"
-    "gorm.io/gorm"
+	"github.com/engrsakib/erp-system/internal/constants"
+	"github.com/gin-gonic/gin"
+	"gorm.io/gorm"
 
-    "github.com/engrsakib/erp-system/internal/http/middlewares"
-    groupHandlers "github.com/engrsakib/erp-system/internal/http/handlers/group"
+	"github.com/engrsakib/erp-system/internal/http/middlewares"
+	groupHandlers "github.com/engrsakib/erp-system/internal/http/handlers/group"
     groupRepo "github.com/engrsakib/erp-system/internal/repository/group"
     groupService "github.com/engrsakib/erp-system/internal/services/groupe/group_root"
 )
@@ -40,7 +41,7 @@ func RegisterGroupRoutes(rg *gin.RouterGroup, db *gorm.DB) {
         groupRoutes.GET("/:id", middlewares.CheckPermission(db, "group.view"), getByIDHandler)
 
         // Update
-        groupRoutes.PUT("/:id", middlewares.CheckPermission(db, "group.edit"), updateHandler)
+        groupRoutes.PUT("/:id", middlewares.CheckPermission(db, string(constants.GroupUpdate)), updateHandler)
 
         // Delete
         groupRoutes.DELETE("/:id", middlewares.CheckPermission(db, "group.delete"), deleteHandler)

@@ -34,7 +34,10 @@ func (service *UserService) RegisterUser(authHeader, name, email, password, conf
 		return "", "", errors.New("mobile not found in token")
 	}
 
-	
+	if tokenType, _ := payload["type"].(string); tokenType != "temporary" {
+		return "", "", errors.New("registration requires a temporary OTP token")
+	}
+
 	if err := utils.ValidatePassword(password); err != nil {
 		return "", "", err
 	}
@@ -66,19 +69,25 @@ func (service *UserService) RegisterUser(authHeader, name, email, password, conf
 		Password: hashed,
 	}
 
-	// ৫. ডাটাবেসে ইউজার সেভ করা
 	if err := service.DB.Create(&user).Error; err != nil {
 		return "", "", err
 	}
 
-	// ৬. রেজিস্ট্রেশন সফল হলে টোকেন জেনারেট করা
-	// নোট: user অবজেক্টে এখন ID চলে এসেছে (AutoIncrement এর কারণে)
-	accessToken, err := utils.GenerateToken(payload, "ACCESS_TOKEN_EXP")
+	authPayload := authPayloadFromUser(user)
+	// #region agent log
+	utils.AgentDebugLog("register_user.go:post-create", "auth payload after registration", "H1", "pre-fix", map[string]interface{}{
+		"hasID":      authPayload["id"] != nil,
+		"userID":     user.ID,
+		"claimKeys":  []string{"id", "name", "mobile", "photo", "user_type"},
+	})
+	// #endregion
+
+	accessToken, err := utils.GenerateToken(authPayload, "ACCESS_TOKEN_EXP")
 	if err != nil {
 		return "", "", errors.New("failed to generate access token")
 	}
 
-		refreshToken, err := utils.GenerateToken(payload, "REFRESH_TOKEN_EXP")
+	refreshToken, err := utils.GenerateToken(authPayload, "REFRESH_TOKEN_EXP")
 	if err != nil {
 		return "", "", errors.New("failed to generate refresh token")
 	}

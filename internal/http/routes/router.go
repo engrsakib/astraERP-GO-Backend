@@ -13,13 +13,13 @@ import (
 )
 
 func NewRouter(db *gorm.DB, rdb *redis.Client) *gin.Engine {
-	
 	r := gin.New()
 
 	r.Use(middlewares.CorsMiddleware())
-	r.Use(middlewares.Logger())             
-	r.Use(middlewares.GlobalPanicRecovery()) 
+	r.Use(middlewares.Logger())
+	r.Use(middlewares.GlobalPanicRecovery())
 
+	health := handlers.NewHealthHandler(db, rdb)
 
 	r.GET("/", func(c *gin.Context) {
 		c.JSON(200, gin.H{
@@ -29,8 +29,9 @@ func NewRouter(db *gorm.DB, rdb *redis.Client) *gin.Engine {
 		})
 	})
 
-	
-	r.GET("/health", handlers.HealthCheck)
+	r.GET("/health", health.HealthCheck)
+	r.GET("/health/live", health.Liveness)
+	r.GET("/health/ready", health.Readiness)
 
 
 	r.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))

@@ -59,20 +59,14 @@ func (s *LoginService) Login(req dto.UserLoginRequest) (*LoginResponse, error) {
 
 	s.Rdb.Del(ctx, lockKey)
 
-	payload := map[string]interface{}{
-		"id":     user.ID,
-		"name":   user.Name,
-		"mobile": user.Mobile,
-		"photo":  user.Photo,
-		"user_type": user.UserType,
-	}
+	authPayload := authPayloadFromUser(*user)
 
-	accessToken, err := utils.GenerateToken(payload, "ACCESS_TOKEN_EXP")
+	accessToken, err := utils.GenerateToken(authPayload, "ACCESS_TOKEN_EXP")
 	if err != nil {
 		return nil, err
 	}
 
-	refreshToken, err := utils.GenerateToken(payload, "REFRESH_TOKEN_EXP")
+	refreshToken, err := utils.GenerateToken(authPayload, "REFRESH_TOKEN_EXP")
 	if err != nil {
 		return nil, err
 	}
